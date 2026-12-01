@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Raj Meta Tools</string>
+    <string name="brand_title">Raj Meta Tools</string>
+    <string name="btn_country">Country</string>
+    <string name="btn_password">Password</string>
+    <string name="btn_menu">Menu</string>
+    <string name="btn_proxy_off">Proxy Off</string>
+    <string name="btn_proxy_on">Proxy ON</string>
+    <string name="btn_clear_all">Clear All</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_view">View</string>
+    <string name="btn_download">Download</string>
+    <string name="account_count_label">একাউন্ট সংখ্যা:</string>
+    <string name="screen_count_label">স্ক্রিন:</string>
+    <string name="btn_start">Start</string>
+    <string name="screen_1">Screen 1</string>
+    <string name="screen_2">Screen 2</string>
+    <string name="screen_3">Screen 3 • OTP &amp; Activity Log</string>
+    <string name="cd_toggle_theme">Toggle Theme</string>
+    <string name="cd_clear_screens">Clear All Screens</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_delete_account">Delete Account</string>
+</resources>

@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TrustPoint BD - Automation Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+/* ================= THEME VARIABLES ================= */
+:root {
+  --bg: #0b0f18;
+  --panel: #161d2d;
+  --panel2: #1d2739;
+  --line: #2a3550;
+  --txt: #e6edf7;
+  --muted: #8b9bb4;
+  --accent: #3ba7ff;
+  --green: #25c26e;
+  --red: #ef4444;
+  --amber: #f5a524;
+  --teambg: #121926;
+}
+html.light {
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --panel2: #e5e7eb;
+  --line: #d1d5db;
+  --txt: #111827;
+  --muted: #4b5563;
+  --teambg: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, "Noto Sans Bengali", sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  display: flex;
+  flex-direction: column;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ================= HEADER 1: TEAM NAME & STAR ================= */
+.team-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  background: var(--teambg);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.3s, border-color 0.3s;
+}
+.team-logo {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--txt);
+  letter-spacing: 0.5px;
+}
+.theme-star {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6));
+  transition: transform 0.2s, filter 0.2s;
+  line-height: 1;
+}
+.theme-star:hover { transform: scale(1.15) rotate(15deg); }
+
+/* ================= HEADER 2: 8 BUTTONS ================= */
+.topbar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  padding: 10px 12px;
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.3s, border-color 0.3s;
+}
+@media (min-width: 800px) {
+  .topbar { grid-template-columns: repeat(8, 1fr); }
+}
+.tbtn {
+  height: 42px;
+  border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  transition: transform 0.12s, filter 0.15s, background 0.3s;
+  box-shadow: 0 4px 12px -8px #000, inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.tbtn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.tbtn:active { transform: translateY(0) scale(0.97); }
+.tbtn .ico { font-size: 14px; line-height: 1; }
+
+/* Colors */
+.c-blue   { background: linear-gradient(180deg,#3b82f6,#1d4ed8); }
+.c-purple { background: linear-gradient(180deg,#a855f7,#6d28d9); }
+.c-indigo { background: linear-gradient(180deg,#6366f1,#4338ca); }
+.c-red    { background: linear-gradient(180deg,#f05252,#b91c1c); }
+.c-teal   { background: linear-gradient(180deg,#14b8a6,#0f766e); }
+.c-amber  { background: linear-gradient(180deg,#f59e0b,#b45309); }
+.c-emerald{ background: linear-gradient(180deg,#22c55e,#047857); }
+
+/* Proxy Button special states */
+#btnProxy {
+  background: linear-gradient(180deg,#64748b,#334155);
+  border-color: #64748b;
+  position: relative;
+}
+#btnProxy.on {
+  background: linear-gradient(180deg,#22c55e,#15803d);
+  border-color: #4ade80;
+  box-shadow: 0 0 0 2px #22c55e33, 0 6px 18px -8px #22c55e;
+}
+#btnProxy.on::after {
+  content: "";
+  position: absolute; top: 5px; right: 6px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #d9ffe8; box-shadow: 0 0 8px #d9ffe8;
+}
+
+/* ================= HEADER 3: CONTROL ROW ================= */
+.control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.3s, border-color 0.3s;
+}
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  transition: background 0.3s, border-color 0.3s;
+}
+.input-box label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.input-box input {
+  background: transparent;
+  border: none;
+  color: var(--txt);
+  font-size: 15px;
+  font-weight: 700;
+  width: 50px;
+  outline: none;
+  text-align: center;
+}
+.btn-start {
+  padding: 9px 26px;
+  font-size: 14px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  border: 1px solid #22c55e;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px -6px #22c55e;
+  transition: transform 0.15s, filter 0.15s;
+}
+.btn-start:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-start:active { transform: scale(0.97); }
+
+/* ================= SCREENS AREA ================= */
+.screens-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 8px;
+  min-height: 0;
+}
+.top-screens {
+  display: flex;
+  flex: 5; /* 5 parts of 7 */
+  gap: 8px;
+  min-height: 0;
+}
+.bottom-screen {
+  display: flex;
+  flex: 2; /* 2 parts of 7 */
+  min-height: 0;
+}
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -18px #000;
+  transition: background 0.3s, border-color 0.3s;
+}
+.screen.running {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px #25c26e55;
+}
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.3s, border-color 0.3s;
+}
+.dot {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: none; cursor: pointer;
+  font-size: 13px; font-weight: 800; color: #fff;
+  display: grid; place-items: center;
+  line-height: 1;
+  transition: 0.15s;
+}
+.dot:hover { transform: scale(1.1); filter: brightness(1.15); }
+.dot.red { background: #e5484d; }
+.screen-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.screen-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+  transition: background 0.3s;
+}
+.screen-body iframe {
+  width: 100%; height: 100%;
+  border: 0; display: block;
+  background: #fff;
+}
+.ph {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--bg);
+  pointer-events: none;
+  transition: background 0.3s;
+}
+.ph.hide { display: none; }
+
+/* ================= SCREENS ALWAYS DARK ================= */
+.screen {
+  background: #161d2d !important;
+  border-color: #2a3550 !important;
+}
+.screen.running {
+  border-color: #25c26e !important;
+  box-shadow: 0 0 0 1px #25c26e55 !important;
+}
+.screen-head {
+  background: #1d2739 !important;
+  border-bottom-color: #2a3550 !important;
+}
+.screen-title { color: #8b9bb4 !important; }
+.screen-body { background: #0b0f18 !important; }
+.screen-body .ph {
+  background: #0b0f18 !important;
+  color: #8b9bb4 !important;
+}
+
+/* ================= MODALS & DRAWER ================= */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(5,8,14,0.72);
+  backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 90; padding: 18px;
+}
+.overlay.show { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  width: min(560px, 100%);
+  max-height: 84vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 34px 90px -34px #000;
+  animation: pop 0.16s ease;
+  transition: background 0.3s, border-color 0.3s;
+}
+@keyframes pop { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--line);
+  font-size: 15px; font-weight: 700;
+}
+.modal-head .x {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg);
+  color: var(--muted); cursor: pointer; font-size: 15px;
+}
+.modal-head .x:hover { color: var(--txt); border-color: var(--red); }
+.modal-body { padding: 16px; overflow-y: auto; }
+.modal-body::-webkit-scrollbar { width: 8px; }
+.modal-body::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+.modal-foot {
+  padding: 12px 16px; border-top: 1px solid var(--line);
+  display: flex; gap: 9px; justify-content: flex-end;
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.field input {
+  width: 100%; padding: 11px 13px; border-radius: 10px;
+  background: var(--bg); border: 1px solid var(--line);
+  color: var(--txt); font-size: 14px; outline: none; font-family: inherit;
+}
+.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #3ba7ff22; }
+.hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+
+.btn {
+  padding: 9px 15px; border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--txt); font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit; transition: 0.15s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: #1f7fd4; border-color: #2f8fe0; color: #fff; }
+
+/* Country List */
+.country-list { display: flex; flex-direction: column; gap: 2px; }
+.country-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 9px;
+  cursor: pointer; border: 1px solid transparent;
+  transition: 0.12s;
+}
+.country-item:hover { background: var(--panel2); border-color: var(--line); }
+.country-item.sel { background: #12253c; border-color: #2f8fe0; }
+.serial { width: 38px; color: var(--muted); font-size: 11.5px; text-align: right; }
+.cname { font-size: 13.5px; font-weight: 600; }
+.cbn { font-size: 11.5px; color: var(--muted); margin-left: auto; }
+
+/* Saved Accounts */
+.acc-list { display: flex; flex-direction: column; gap: 10px; }
+.acc-card {
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px;
+  background: var(--panel2);
+}
+.acc-top { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+.acc-no { font-size: 11px; font-weight: 800; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 20px; }
+.acc-country { font-size: 13.5px; font-weight: 700; }
+.acc-fmt {
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 20px;
+  background: #2a3550; color: #b7c4d8; letter-spacing: 0.4px;
+}
+.acc-fmt.full { background: #143a5e; color: #6fc1ff; }
+.acc-fmt.simple { background: #3a2f14; color: #f5c96e; }
+.acc-del {
+  margin-left: auto; width: 26px; height: 26px; border-radius: 7px;
+  background: #3a1414; border: 1px solid #6b1d1d; color: #ff9b9b;
+  font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.acc-del:hover { background: #5a1c1c; color: #fff; }
+.acc-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.acc-row:last-child { border-bottom: none; }
+.acc-row span { color: var(--muted); }
+.acc-row b { color: var(--txt); font-weight: 700; word-break: break-all; text-align: right; }
+.empty { text-align: center; padding: 34px 10px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+/* Sheet Format Options */
+.fmt-item {
+  display: flex; align-items: center; gap: 13px;
+  padding: 14px 15px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel2);
+  cursor: pointer; transition: 0.15s; margin-bottom: 10px;
+  position: relative;
+}
+.fmt-item:last-child { margin-bottom: 0; }
+.fmt-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+.fmt-item.sel { border-color: #2f8fe0; background: #12253c; box-shadow: 0 0 0 1px #2f8fe0; }
+.fmt-icon {
+  width: 42px; height: 42px; border-radius: 11px;
+  display: grid; place-items: center; font-size: 20px;
+  background: var(--bg); border: 1px solid var(--line);
+  flex: none;
+}
+.fmt-item.sel .fmt-icon { background: #1a3a5c; border-color: #2f8fe0; }
+.fmt-title { font-size: 14px; font-weight: 800; color: var(--txt); }
+.fmt-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+.fmt-check {
+  margin-left: auto; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #25c26e; color: #fff; font-size: 13px; font-weight: 900;
+  opacity: 0; transform: scale(0.6);
+  transition: 0.18s;
+}
+.fmt-item.sel .fmt-check { opacity: 1; transform: scale(1); }
+
+/* ================= DRAWER (LEFT SIDE) ================= */
+.drawer-overlay {
+  position: fixed; inset: 0; background: rgba(5,8,14,0.62);
+  backdrop-filter: blur(3px); z-index: 140;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.drawer-overlay.show { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; left: 0; height: 100%; width: 310px; max-width: 88vw;
+  background: var(--panel); border-right: 1px solid var(--line);
+  z-index: 150; transform: translateX(-105%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  display: flex; flex-direction: column;
+  box-shadow: 24px 0 70px -34px #000;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px; border-bottom: 1px solid var(--line);
+  font-size: 15px; font-weight: 800;
+}
+.drawer-head .x {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg);
+  color: var(--muted); cursor: pointer; font-size: 15px;
+}
+.drawer-head .x:hover { color: var(--txt); border-color: var(--red); }
+.drawer-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.dbtn {
+  display: flex; align-items: center; gap: 11px;
+  padding: 14px 15px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel2);
+  color: var(--txt); font-family: inherit; font-size: 13.5px; font-weight: 700;
+  text-align: left; text-decoration: none; transition: 0.15s;
+}
+.dbtn:hover { border-color: var(--accent); transform: translateX(3px); }
+.dbtn .ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; flex: none; background: var(--bg); border: 1px solid var(--line); }
+.dbtn .sub { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.dbtn.tg { border-color: #2a8fd4; background: #12466e; color: #fff; }
+.dbtn.tg:hover { background: #175a8c; }
+.dbtn.tg .ico { background: #1a6ea8; border-color: #2f9bdd; }
+.drawer-foot { margin-top: auto; padding: 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); text-align: center; }
+
+/* Toast */
+#toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+  background: var(--panel2); border: 1px solid var(--line); color: var(--txt);
+  padding: 11px 20px; border-radius: 11px; font-size: 13px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200;
+  box-shadow: 0 18px 40px -18px #000; max-width: 90vw; text-align: center;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER 1: TEAM NAME & STAR -->
+<div class="team-header">
+  <div class="team-logo">TrustPoint BD</div>
+  <button class="theme-star" id="themeToggle" title="Toggle Theme">⭐</button>
+</div>
+
+<!-- HEADER 2: 8 EQUAL BUTTONS -->
+<div class="topbar">
+  <button class="tbtn c-blue"    id="btnCountry"><span class="ico">🌍</span> Country</button>
+  <button class="tbtn c-purple"  id="btnPassword"><span class="ico">🔒</span> Password</button>
+  <button class="tbtn c-indigo"  id="btnMenu"><span class="ico">☰</span> Menu</button>
+  <button class="tbtn"           id="btnProxy"><span class="ico">🛡</span> <span id="proxyLabel">Proxy Off</span></button>
+  <button class="tbtn c-red"     id="btnClearAll"><span class="ico">🗑</span> Clear All</button>
+  <button class="tbtn c-teal"    id="btnSave"><span class="ico">💾</span> Save</button>
+  <button class="tbtn c-amber"   id="btnView"><span class="ico">👁</span> View</button>
+  <button class="tbtn c-emerald" id="btnDownload"><span class="ico">⬇</span> Download</button>
+</div>
+
+<!-- HEADER 3: CONTROL ROW (ACCOUNT COUNT + START) -->
+<div class="control-row">
+  <div class="input-box">
+    <label>একাউন্ট সংখ্যা:</label>
+    <input type="number" id="accountCount" min="1" max="10" value="1">
+  </div>
+  <button class="btn-start" id="btnStartAll">▶ Start</button>
+</div>
+
+<!-- SCREENS AREA (5:2 Flex Ratio) -->
+<div class="screens-container">
+  <div class="top-screens">
+    <!-- Screen 1 -->
+    <div class="screen" id="screen1">
+      <div class="screen-head">
+        <button class="dot red" onclick="clearAllScreens()" title="Clear All">✕</button>
+        <span class="screen-title">Screen 1</span>
+      </div>
+      <div class="screen-body">
+        <div class="ph">Screen 1</div>
+        <iframe src="about:blank" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+      </div>
+    </div>
+    <!-- Screen 2 -->
+    <div class="screen" id="screen2">
+      <div class="screen-head">
+        <button class="dot red" onclick="clearAllScreens()" title="Clear All">✕</button>
+        <span class="screen-title">Screen 2</span>
+      </div>
+      <div class="screen-body">
+        <div class="ph">Screen 2</div>
+        <iframe src="about:blank" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-screen">
+    <!-- Screen 3 (No buttons, no header) -->
+    <div class="screen" id="screen3">
+      <div class="screen-body">
+        <div class="ph">Screen 3</div>
+        <iframe src="about:blank" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS & DRAWER -->
+<div class="overlay" id="ovCountry">
+  <div class="modal">
+    <div class="modal-head"><span>🌍 Select Country</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <input type="text" id="countrySearch" placeholder="দেশ খুঁজুন… (English / বাংলা)" style="width:100%;padding:11px 13px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--txt);font-size:14px;outline:none;font-family:inherit;margin-bottom:12px">
+      <div class="country-list" id="countryList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovPassword">
+  <div class="modal" style="width:min(430px,100%)">
+    <div class="modal-head"><span>🔒 Password</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Master Password</label>
+        <input type="password" id="passInput" placeholder="পাসওয়ার্ড লিখুন">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn primary" id="passSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovProxy">
+  <div class="modal" style="width:min(460px,100%)">
+    <div class="modal-head"><span>🛡 Proxy Setup</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Host</label><input type="text" id="pxHost" placeholder="127.0.0.1"></div>
+      <div class="field"><label>Port</label><input type="text" id="pxPort" placeholder="8080"></div>
+      <div class="field"><label>Username</label><input type="text" id="pxUser" placeholder="optional"></div>
+      <div class="field"><label>Password</label><input type="password" id="pxPass" placeholder="optional"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn primary" id="proxySave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET FORMAT MODAL (2 OPTIONS) -->
+<div class="overlay" id="ovSheetFormat">
+  <div class="modal" style="width:min(480px,100%)">
+    <div class="modal-head"><span>📄 Sheet Format</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="hint" style="margin-bottom:12px;margin-top:0">নিচের দুইটা ফরমেট থেকে একটা সিলেক্ট করুন। Save, View এবং Download এই ফরমেট অনুযায়ী কাজ করবে।</div>
+      <div id="fmtList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn primary" data-close>Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovView">
+  <div class="modal">
+    <div class="modal-head"><span>👁 Saved Accounts</span><button class="x" data-close>✕</button></div>
+    <div class="modal-body"><div class="acc-list" id="accList"></div></div>
+    <div class="modal-foot">
+      <button class="btn" id="accClearAll" style="color:#ff9b9b;border-color:#6b1d1d">সব মুছুন</button>
+      <button class="btn primary" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER (LEFT) -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><span>☰ Menu</span><button class="x" id="drawerClose">✕</button></div>
+  <div class="drawer-body">
+    <button class="dbtn" id="dSheet"><span class="ico">📄</span><span>Sheet Format<span class="sub">একাউন্ট শীট ফরমেট</span></span></button>
+    <button class="dbtn" id="dRecovery"><span class="ico">♻</span><span>Recovery Sheet<span class="sub">রিকভারি শীট</span></span></button>
+    <a class="dbtn tg" href="https://t.me/trustpointbd24" target="_blank" rel="noopener noreferrer">
+      <span class="ico">✈</span><span>Telegram Join<span class="sub">t.me/trustpointbd24</span></span>
+    </a>
+  </div>
+  <div class="drawer-foot">TrustPoint BD — v3.1</div>
+</aside>
+
+<div id="toast"></div>
+
+<script>
+/* ================= CONSTANTS & STATE ================= */
+const META_URL = "https://auth.meta.com/?waterfall_id=c5511615-5d25-4ff4-a5d1-6d5fb01026c4&redirect_uri=https%3A%2F%2Fauth.meta.com%2Foidc%2F%3Fapp_id%3D1522763855472543%26redirect_uri%3Dhttps%253A%252F%252Fauth.meta.ai%252Fecto%26response_type%3Dcode%26scope%3Dopenid%252Blinking%26state%3DeyJjc3JmX3Rva2VuIjoiem1MdUtFa0J5WXRlaGZCb0F6NlpmQnhLY1pqUEZxY0xNU2NpRnc2dzE5RSIsInJlZGlyZWN0X3RvIjoiaHR0cHM6Ly93d3cubWV0YS5haS9vaWRjL2NhbGxiYWNrP2VudHJ5cG9pbnQ9bG9naW5fbG9nZ2VkX291dF9sYW5kaW5nX2hlYWRlciZ3YXRlcmZhbGxfaWQ9YzU1MTE2MTUtNWQyNS00ZmY0LWE1ZDEtNmQ1ZmIwMTAyNmM0JnN0YXJ0ZWRfYXQ9MTc5NTc2NjkxNTExMSIsInN0YXJ0ZWRfYXQiOjE3OTU3NjY5MTUxMTEsIndhdGVyZmFsbF9pZCI6ImM1NTExNjE1LTVkMjUtNGZmNC1hNWQxLTZkNWZiMDEwMjZjNCIsImVudHJ5cG9pbnQiOiJsb2dpbl9sb2dnZWRfb3V0X2xhbmRpbmdfaGVhZGVyIn0%253D%26waterfall_id%3Dc5511615-5d25-4ff4-a5d1-6d5fb01026c4%26code_challenge%3DxQuDTHDF6J7tfesKWJAp4RJyH5Ads_q7IMOb8q31gss%26code_challenge_method%3DS256&source_app_id=1522763855472543&force_reauth=0&rcs=ATpGrntzFNFCWyCHD9rNqe2dTxcwJzKgfk_5UeldS2tPQQZENxQqHwW4HewE_lYKMwbQUgHcDXLXbvccTPHATlV4EkXWXuyXvkzrlbyVpnvmzNhZvZTLzGxyut9k_pim5LRu-SDbsQWt2GlrfD-tgSUEpjvMHZkY2RuARqRWU0wAzVtzW495ixoutMBBqPHKW0b_i9J1CNtZIUq2qCnCleZ6aB06bUq0zrcqrilI48kgpX3wmc4UfFGt5lyxbfND9xx0wh12z959aIC2jkYITEHTPHs0Ug";
+
+const COUNTRIES = [
+["Afghanistan","আফগানিস্তান"],["Albania","আলবেনিয়া"],["Algeria","আলজেরিয়া"],["Andorra","অ্যান্ডোরা"],
+["Angola","অ্যাঙ্গোলা"],["Argentina","আর্জেন্টিনা"],["Armenia","আর্মেনিয়া"],["Australia","অস্ট্রেলিয়া"],
+["Austria","অস্ট্রিয়া"],["Azerbaijan","আজারবাইজান"],["Bahrain","বাহরাইন"],["Bangladesh","বাংলাদেশ"],
+["Belarus","বেলারুশ"],["Belgium","বেলজিয়াম"],["Bhutan","ভুটান"],["Bolivia","বলিভিয়া"],
+["Bosnia and Herzegovina","বসনিয়া ও হার্জেগোভিনা"],["Botswana","বতসোয়ানা"],["Brazil","ব্রাজিল"],
+["Brunei","ব্রুনাই"],["Bulgaria","বুলগেরিয়া"],["Cambodia","কম্বোডিয়া"],["Cameroon","ক্যামেরুন"],
+["Canada","কানাডা"],["Chile","চিলি"],["China","চীন"],["Colombia","কলম্বিয়া"],["Costa Rica","কোস্টারিকা"],
+["Croatia","ক্রোয়েশিয়া"],["Cuba","কিউবা"],["Cyprus","সাইপ্রাস"],["Czech Republic","চেক প্রজাতন্ত্র"],
+["Denmark","ডেনমার্ক"],["Dominican Republic","ডোমিনিকান প্রজাতন্ত্র"],["Ecuador","ইকুয়েডর"],["Egypt","মিশর"],
+["El Salvador","এল সালভাদর"],["Estonia","এস্তোনিয়া"],["Ethiopia","ইথিওপিয়া"],["Finland","ফিনল্যান্ড"],
+["France","ফ্রান্স"],["Georgia","জর্জিয়া"],["Germany","জার্মানি"],["Ghana","ঘানা"],["Greece","গ্রিস"],
+["Guatemala","গুয়াতেমালা"],["Honduras","হন্ডুরাস"],["Hong Kong","হংকং"],["Hungary","হাঙ্গেরি"],
+["Iceland","আইসল্যান্ড"],["India","ভারত"],["Indonesia","ইন্দোনেশিয়া"],["Iran","ইরান"],["Iraq","ইরাক"],
+["Ireland","আয়ারল্যান্ড"],["Israel","ইসরায়েল"],["Italy","ইতালি"],["Jamaica","জ্যামাইকা"],["Japan","জাপান"],
+["Jordan","জর্ডান"],["Kazakhstan","কাজাখস্তান"],["Kenya","কেনিয়া"],["Kuwait","কুয়েত"],
+["Kyrgyzstan","কিরগিজস্তান"],["Laos","লাওস"],["Latvia","লাটভিয়া"],["Lebanon","লেবানন"],["Libya","লিবিয়া"],
+["Lithuania","লিথুয়ানিয়া"],["Luxembourg","লুক্সেমবার্গ"],["Macau","মাকাও"],["Malaysia","মালয়েশিয়া"],
+["Maldives","মালদ্বীপ"],["Malta","মাল্টা"],["Mexico","মেক্সিকো"],["Moldova","মলদোভা"],["Monaco","মোনাকো"],
+["Mongolia","মঙ্গোলিয়া"],["Montenegro","মন্টিনিগ্রো"],["Morocco","মরক্কো"],["Mozambique","মোজাম্বিক"],
+["Myanmar","মিয়ানমার"],["Nepal","নেপাল"],["Netherlands","নেদারল্যান্ডস"],["New Zealand","নিউজিল্যান্ড"],
+["Nicaragua","নিকারাগুয়া"],["Nigeria","নাইজেরিয়া"],["North Macedonia","উত্তর মেসিডোনিয়া"],
+["Norway","নরওয়ে"],["Oman","ওমান"],["Pakistan","পাকিস্তান"],["Panama","পানামা"],["Paraguay","প্যারাগুয়ে"],
+["Peru","পেরু"],["Philippines","ফিলিপাইন"],["Poland","পোল্যান্ড"],["Portugal","পর্তুগাল"],["Qatar","কাতার"],
+["Romania","রোমানিয়া"],["Russia","রাশিয়া"],["Saudi Arabia","সৌদি আরব"],["Senegal","সেনেগাল"],
+["Serbia","সার্বিয়া"],["Singapore","সিঙ্গাপুর"],["Slovakia","স্লোভাকিয়া"],["Slovenia","স্লোভেনিয়া"],
+["South Africa","দক্ষিণ আফ্রিকা"],["South Korea","দক্ষিণ কোরিয়া"],["Spain","স্পেন"],["Sri Lanka","শ্রীলঙ্কা"],
+["Sudan","সুদান"],["Sweden","সুইডেন"],["Switzerland","সুইজারল্যান্ড"],["Syria","সিরিয়া"],["Taiwan","তাইওয়ান"],
+["Tanzania","তানজানিয়া"],["Thailand","থাইল্যান্ড"],["Tunisia","তিউনিসিয়া"],["Turkey","তুরস্ক"],
+["Uganda","উগান্ডা"],["Ukraine","ইউক্রেন"],["United Arab Emirates","সংযুক্ত আরব আমিরাত"],
+["United Kingdom","যুক্তরাজ্য"],["United States","যুক্তরাষ্ট্র"],["Uruguay","উরুগুয়ে"],
+["Uzbekistan","উজবেকিস্তান"],["Venezuela","ভেনেজুয়েলা"],["Vietnam","ভিয়েতনাম"],["Yemen","ইয়েমেন"],
+["Zambia","জাম্বিয়া"],["Zimbabwe","জিম্বাবুয়ে"]
+];
+
+const state = {
+  country: null,
+  password: "",
+  proxy: { host:"", port:"", user:"", pass:"" },
+  proxyOn: false,
+  accountCount: 1,
+  sheetFormat: "full"   // "full" | "simple"
+};
+let savedAccounts = [];
+
+const FORMATS = {
+  full:   { title: "Full Sheet Format",   sub: "Country • Password • Proxy • Date", icon: "📋" },
+  simple: { title: "Simple Sheet Format", sub: "Country • Password",                icon: "📝" }
+};
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+function openModal(id){ $(id).classList.add("show"); }
+function closeModal(el){ el.classList.remove("show"); }
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function nowText(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,"0");
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function proxyText(p){
+  if(!p || !p.host) return "—";
+  return p.host + (p.port ? ":" + p.port : "");
+}
+
+document.querySelectorAll(".overlay").forEach(ov => {
+  ov.addEventListener("click", e => {
+    if(e.target === ov || e.target.hasAttribute("data-close")) closeModal(ov);
+  });
+});
+
+/* ================= THEME TOGGLE (screens stay dark) ================= */
+$("themeToggle").addEventListener("click", () => {
+  const isLight = document.documentElement.classList.toggle("light");
+  $("themeToggle").textContent = isLight ? "🌙" : "⭐";
+});
+
+/* ================= SCREEN ACTIONS ================= */
+function clearAllScreens() {
+  document.querySelectorAll(".screen iframe").forEach(iframe => {
+    iframe.src = "about:blank";
+  });
+  document.querySelectorAll(".screen .ph").forEach(ph => {
+    ph.classList.remove("hide");
+  });
+  document.querySelectorAll(".screen").forEach(s => {
+    s.classList.remove("running");
+  });
+  $("accountCount").value = 1;
+  state.accountCount = 1;
+  toast("সব কিছু ক্লিয়ার হয়েছে");
+}
+
+$("btnStartAll").addEventListener("click", () => {
+  state.accountCount = parseInt($("accountCount").value, 10) || 1;
+
+  document.querySelectorAll(".screen iframe").forEach(iframe => {
+    iframe.src = META_URL;
+  });
+  document.querySelectorAll(".screen .ph").forEach(ph => {
+    ph.classList.add("hide");
+  });
+  document.querySelectorAll(".screen").forEach(s => {
+    s.classList.add("running");
+  });
+
+  toast("অটোমেশন শুরু হয়েছে (" + state.accountCount + " একাউন্ট)");
+});
+
+$("btnClearAll").addEventListener("click", clearAllScreens);
+
+/* ================= COUNTRY ================= */
+function renderCountries(filter = "") {
+  const list = $("countryList");
+  const f = filter.trim().toLowerCase();
+  list.innerHTML = "";
+  let n = 0;
+  COUNTRIES.forEach(([en, bn]) => {
+    if(f && !en.toLowerCase().includes(f) && !bn.includes(filter.trim())) return;
+    n++;
+    const row = document.createElement("div");
+    row.className = "country-item" + (state.country === en ? " sel" : "");
+    row.innerHTML = `<span class="serial">${n}.</span>
+                     <span class="cname">${esc(en)}</span>
+                     <span class="cbn">${esc(bn)}</span>`;
+    row.addEventListener("click", () => {
+      state.country = en;
+      closeModal($("ovCountry"));
+      toast("Country নির্বাচন: " + en);
+    });
+    list.appendChild(row);
+  });
+  if(!n) list.innerHTML = `<div class="hint" style="padding:14px">কোনো দেশ পাওয়া যায়নি।</div>`;
+}
+
+$("btnCountry").addEventListener("click", () => {
+  $("countrySearch").value = "";
+  renderCountries();
+  openModal("ovCountry");
+  setTimeout(() => $("countrySearch").focus(), 80);
+});
+$("countrySearch").addEventListener("input", e => renderCountries(e.target.value));
+
+/* ================= PASSWORD ================= */
+$("btnPassword").addEventListener("click", () => {
+  $("passInput").value = state.password;
+  openModal("ovPassword");
+});
+$("passSave").addEventListener("click", () => {
+  state.password = $("passInput").value;
+  closeModal($("ovPassword"));
+  toast("পাসওয়ার্ড সেভ হয়েছে");
+});
+
+/* ================= PROXY (CLICK TOGGLE / LONG PRESS SETUP) ================= */
+const proxyBtn = $("btnProxy");
+let pressTimer = null, longFired = false;
+
+function updateProxyBtn() {
+  if(state.proxyOn) {
+    proxyBtn.classList.add("on");
+    $("proxyLabel").textContent = "Proxy ON";
+  } else {
+    proxyBtn.classList.remove("on");
+    $("proxyLabel").textContent = "Proxy Off";
+  }
+}
+
+function proxyDown(e) {
+  if(e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  longFired = false;
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => {
+    longFired = true;
+    $("pxHost").value = state.proxy.host;
+    $("pxPort").value = state.proxy.port;
+    $("pxUser").value = state.proxy.user;
+    $("pxPass").value = state.proxy.pass;
+    openModal("ovProxy");
+  }, 500);
+}
+
+function proxyUp() {
+  clearTimeout(pressTimer);
+  if(!longFired) {
+    state.proxyOn = !state.proxyOn;
+    updateProxyBtn();
+    toast(state.proxyOn ? "Proxy ON" : "Proxy OFF");
+  }
+}
+
+proxyBtn.addEventListener("pointerdown", proxyDown);
+proxyBtn.addEventListener("pointerup", proxyUp);
+proxyBtn.addEventListener("pointerleave", () => clearTimeout(pressTimer));
+proxyBtn.addEventListener("pointercancel", () => clearTimeout(pressTimer));
+proxyBtn.addEventListener("contextmenu", e => e.preventDefault());
+
+$("proxySave").addEventListener("click", () => {
+  state.proxy = {
+    host: $("pxHost").value.trim(),
+    port: $("pxPort").value.trim(),
+    user: $("pxUser").value.trim(),
+    pass: $("pxPass").value
+  };
+  closeModal($("ovProxy"));
+  if(state.proxy.host && !state.proxyOn) {
+    state.proxyOn = true;
+    updateProxyBtn();
+  }
+  toast("Proxy সেভ হয়েছে");
+});
+
+/* ================= SAVED ACCOUNTS ================= */
+function loadAccounts() {
+  try {
+    const raw = localStorage.getItem("msap_accounts_v3");
+    savedAccounts = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(savedAccounts)) savedAccounts = [];
+    savedAccounts.forEach(a => { if(!a.format) a.format = "full"; });
+  } catch(_) { savedAccounts = []; }
+}
+
+function persistAccounts() {
+  localStorage.setItem("msap_accounts_v3", JSON.stringify(savedAccounts));
+}
+
+function renderAccounts() {
+  const list = $("accList");
+  if(!savedAccounts.length) {
+    list.innerHTML = `<div class="empty">কোনো সেভ করা একাউন্ট নেই।<br>Save বাটনে চাপ দিয়ে একাউন্ট যোগ করুন।</div>`;
+    return;
+  }
+  list.innerHTML = savedAccounts.map((a, i) => {
+    const fmt = a.format || "full";
+    const rows = [
+      `<div class="acc-row"><span>Country</span><b>${esc(a.country || "—")}</b></div>`,
+      `<div class="acc-row"><span>Password</span><b>${esc(a.password || "—")}</b></div>`
+    ];
+    if(fmt === "full") {
+      rows.push(`<div class="acc-row"><span>Proxy</span><b>${esc(a.proxy || "—")}</b></div>`);
+      rows.push(`<div class="acc-row"><span>Saved</span><b>${esc(a.savedAt || "—")}</b></div>`);
+    }
+    return `
+    <div class="acc-card">
+      <div class="acc-top">
+        <span class="acc-no">#${String(i+1).padStart(2,"0")}</span>
+        <span class="acc-country">${esc(a.country || "—")}</span>
+        <span class="acc-fmt ${fmt}">${fmt === "full" ? "FULL" : "SIMPLE"}</span>
+        <button class="acc-del" data-i="${i}" title="Delete">✕</button>
+      </div>
+      ${rows.join("")}
+    </div>`;
+  }).join("");
+}
+
+$("accList").addEventListener("click", e => {
+  const btn = e.target.closest(".acc-del");
+  if(!btn) return;
+  const i = parseInt(btn.dataset.i, 10);
+  if(isNaN(i)) return;
+  savedAccounts.splice(i, 1);
+  persistAccounts();
+  renderAccounts();
+});
+
+$("accClearAll").addEventListener("click", () => {
+  if(!savedAccounts.length) return;
+  savedAccounts = [];
+  persistAccounts();
+  renderAccounts();
+  toast("সব একাউন্ট মুছে ফেলা হয়েছে");
+});
+
+/* ================= SAVE / VIEW / DOWNLOAD ================= */
+$("btnSave").addEventListener("click", () => {
+  if(!state.country) {
+    toast("⚠ আগে Country নির্বাচন করুন");
+    openModal("ovCountry");
+    return;
+  }
+  const acc = {
+    country: state.country,
+    password: state.password,
+    savedAt: nowText(),
+    format: state.sheetFormat
+  };
+  if(state.sheetFormat === "full") {
+    acc.proxy = proxyText(state.proxy);
+  }
+  savedAccounts.push(acc);
+  persistAccounts();
+  const fmtLabel = state.sheetFormat === "full" ? "Full" : "Simple";
+  toast(`💾 একাউন্ট সেভ হয়েছে (#${savedAccounts.length}) • ${fmtLabel}`);
+});
+
+$("btnView").addEventListener("click", () => {
+  renderAccounts();
+  openModal("ovView");
+});
+
+$("btnDownload").addEventListener("click", () => {
+  if(!savedAccounts.length) {
+    toast("⚠ ডাউনলোড করার মতো কোনো একাউন্ট নেই");
+    return;
+  }
+
+  const useFull = state.sheetFormat === "full";
+  const rows = savedAccounts.map((a, i) => {
+    if(useFull) {
+      return {
+        "SL": i + 1,
+        "Country": a.country || "",
+        "Password": a.password || "",
+        "Proxy": a.proxy || "",
+        "Date": a.savedAt || ""
+      };
+    } else {
+      return {
+        "SL": i + 1,
+        "Country": a.country || "",
+        "Password": a.password || ""
+      };
+    }
+  });
+
+  // XLSX export (SheetJS)
+  if(typeof XLSX !== "undefined" && XLSX.utils) {
+    try {
+      const ws = XLSX.utils.json_to_sheet(rows);
+      // Column widths
+      const cols = Object.keys(rows[0]).map(k => ({ wch: k === "Password" ? 26 : (k === "Proxy" ? 22 : 16) }));
+      ws["!cols"] = cols;
+      const wb = XLSX.utils.book_new();
+      const sheetName = useFull ? "Full Sheet" : "Simple Sheet";
+      XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g, "-");
+      XLSX.writeFile(wb, `trustpoint-accounts-${stamp}.xlsx`);
+      toast("⬇ XLSX ডাউনলোড শুরু হয়েছে");
+      return;
+    } catch(err) {
+      console.warn("XLSX failed:", err);
+    }
+  }
+
+  // Fallback: CSV (if SheetJS unavailable)
+  const headers = Object.keys(rows[0]);
+  const csv = [headers.join(",")].concat(
+    rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+  ).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "trustpoint-accounts.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("⬇ CSV ডাউনলোড (XLSX library unavailable)");
+});
+
+/* ================= DRAWER (LEFT) ================= */
+const drawer = $("drawer");
+const drawerOverlay = $("drawerOverlay");
+
+$("btnMenu").addEventListener("click", () => {
+  drawer.classList.add("open");
+  drawerOverlay.classList.add("show");
+});
+$("drawerClose").addEventListener("click", () => {
+  drawer.classList.remove("open");
+  drawerOverlay.classList.remove("show");
+});
+drawerOverlay.addEventListener("click", () => {
+  drawer.classList.remove("open");
+  drawerOverlay.classList.remove("show");
+});
+
+/* ================= SHEET FORMAT MODAL ================= */
+function renderFormats() {
+  const list = $("fmtList");
+  list.innerHTML = Object.entries(FORMATS).map(([key, f]) => `
+    <div class="fmt-item ${state.sheetFormat === key ? "sel" : ""}" data-fmt="${key}">
+      <div class="fmt-icon">${f.icon}</div>
+      <div class="fmt-info">
+        <div class="fmt-title">${esc(f.title)}</div>
+        <div class="fmt-sub">${esc(f.sub)}</div>
+      </div>
+      <div class="fmt-check">✓</div>
+    </div>
+  `).join("");
+}
+
+$("fmtList").addEventListener("click", e => {
+  const item = e.target.closest(".fmt-item");
+  if(!item) return;
+  state.sheetFormat = item.dataset.fmt;
+  renderFormats();
+  toast("ফরমেট সিলেক্ট: " + (state.sheetFormat === "full" ? "Full Sheet" : "Simple Sheet"));
+});
+
+$("dSheet").addEventListener("click", () => {
+  drawer.classList.remove("open");
+  drawerOverlay.classList.remove("show");
+  renderFormats();
+  setTimeout(() => openModal("ovSheetFormat"), 180);
+});
+
+$("dRecovery").addEventListener("click", () => {
+  drawer.classList.remove("open");
+  drawerOverlay.classList.remove("show");
+  // Recovery Sheet = quick preview of saved accounts
+  renderAccounts();
+  setTimeout(() => openModal("ovView"), 180);
+});
+
+/* ================= INIT ================= */
+renderCountries();
+renderFormats();
+loadAccounts();
+updateProxyBtn();
+
+/* Auto-load Meta URL into Screen 1 on page load */
+(function autoLoadScreen1() {
+  const s1 = document.querySelector("#screen1 iframe");
+  const ph1 = document.querySelector("#screen1 .ph");
+  const scr1 = document.querySelector("#screen1");
+  if(s1) {
+    s1.src = META_URL;
+    if(ph1) ph1.classList.add("hide");
+    if(scr1) scr1.classList.add("running");
+  }
+})();
+</script>
+</body>
+</html>

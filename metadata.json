@@ -1,0 +1,6 @@
+{
+  "name": "Raj Meta Tools",
+  "description": "Dark-mode multi-screen web automation workspace and account sheet manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
